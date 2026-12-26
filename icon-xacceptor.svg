@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="256" height="256">
+  <defs>
+    <linearGradient id="xaBg" x1="54" y1="18" x2="54" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D2028" />
+      <stop offset="100%" stop-color="#0B0D11" />
+    </linearGradient>
+    <linearGradient id="xaBolt" x1="54" y1="30.96" x2="54" y2="77.04" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD45A" />
+      <stop offset="100%" stop-color="#F2A400" />
+    </linearGradient>
+  </defs>
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="url(#xaBg)" />
+  <path fill="#F4F5F7" d="M34.56,33.12L44.64,33.12L53.29,45.67L47.69,52.15Z" />
+  <path fill="#F4F5F7" d="M60.91,56.72L73.44,74.88L63.36,74.88L55.22,63.08Z" />
+  <path fill="url(#xaBolt)" d="M67.68,30.96L44.64,57.6L55.44,57.6L41.04,77.04L65.52,49.68L54.72,49.68Z" />
+</svg>

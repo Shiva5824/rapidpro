@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090F" />
+  <title>RapidPro — Auto-accept rides on Rapido, Ola, Uber &amp; Namma Yatri</title>
+  <meta name="description" content="RapidPro auto-accepts the best Rapido, Ola, Uber and Namma Yatri rides for you, based on your minimum fare and pickup distance." />
+  <link rel="icon" href="icon-rapidpro.webp" type="image/webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <!-- Shared gradients (kept rendered so every SVG can reference them) -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFE066" />
+        <stop offset=".55" stop-color="#FFB800" />
+        <stop offset="1" stop-color="#D97706" />
+      </linearGradient>
+      <linearGradient id="gSkirt" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#16A34A" />
+        <stop offset="1" stop-color="#065F46" />
+      </linearGradient>
+      <linearGradient id="gRoof" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2E3340" />
+        <stop offset="1" stop-color="#10131A" />
+      </linearGradient>
+      <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#E0F2FE" stop-opacity=".88" />
+        <stop offset=".5" stop-color="#7DD3FC" stop-opacity=".52" />
+        <stop offset="1" stop-color="#1E3A5F" stop-opacity=".7" />
+      </linearGradient>
+      <linearGradient id="gBeam" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#FFF5C0" stop-opacity=".72" />
+        <stop offset=".6" stop-color="#FFE680" stop-opacity=".22" />
+        <stop offset=".96" stop-color="#FFE680" stop-opacity="0" />
+      </linearGradient>
+      <radialGradient id="gLamp">
+        <stop offset="0" stop-color="#FFD98A" stop-opacity=".6" />
+        <stop offset="1" stop-color="#FFD98A" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="gCone" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFD98A" stop-opacity=".22" />
+        <stop offset="1" stop-color="#FFD98A" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="gCabBody" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFFFFF" />
+        <stop offset=".6" stop-color="#E5E9F2" />
+        <stop offset="1" stop-color="#B8C1D4" />
+      </linearGradient>
+      <linearGradient id="gLedBeam" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#E0F2FE" stop-opacity=".65" />
+        <stop offset=".65" stop-color="#BAE6FD" stop-opacity=".18" />
+        <stop offset=".96" stop-color="#BAE6FD" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="gBikeTank" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFE066" />
+        <stop offset="1" stop-color="#E59400" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Authentic upright Indian Auto-Rickshaw (Bajaj RE silhouette) -->
+  <template id="autoTpl">
+    <svg class="auto" viewBox="0 0 270 195" aria-hidden="true">
+      <ellipse class="auto-shadow" cx="120" cy="179" rx="92" ry="7" />
+      <!-- Warm headlamp beam -->
+      <path class="auto-beam" d="M204 119 L268 94 L268 154 L204 128 Z" fill="url(#gBeam)" />
+      <g class="auto-body">
+        <!-- Curved black canvas hood with rear diagonal flap & ribs -->
+        <path d="M32 82 C32 42 52 24 88 24 L154 24 C174 24 184 35 188 54 L46 54 L32 82 Z" fill="url(#gRoof)" />
+        <path d="M32 82 L48 52 L188 52 L190 58 L46 58 L35 84 Z" fill="#10131A" />
+        <!-- Canvas support ribs -->
+        <path d="M78 26 L74 53 M122 26 L122 53 M160 28 L165 53" stroke="rgba(255,255,255,.11)" stroke-width="2" stroke-linecap="round" />
+        <!-- Yellow rain-rail trim -->
+        <rect x="44" y="54" width="146" height="4.5" rx="2.2" fill="#FFC531" />
+
+        <!-- Open cabin interior + partition frame -->
+        <path d="M40 58 L184 58 L194 122 L40 122 Z" fill="#0E121B" />
+        <!-- Rear canvas pillar (angled like real Bajaj RE) -->
+        <path d="M30 82 L46 56 L53 56 L40 104 Z" fill="#181C26" />
+        <!-- Center divider pole between passenger & driver -->
+        <rect x="116" y="58" width="4.5" height="64" fill="#1E2433" />
+        <!-- Passenger bench seat (maroon cushion + backrest) -->
+        <rect x="48" y="88" width="46" height="14" rx="5" fill="#881D2E" />
+        <rect x="48" y="101" width="54" height="15" rx="5" fill="#691522" />
+        <!-- Passenger safety grab rail -->
+        <path d="M98 86 L98 118" stroke="#394154" stroke-width="3" stroke-linecap="round" />
+
+        <!-- Driver seated upright holding handlebar -->
+        <circle cx="144" cy="79" r="8.5" fill="#2D3548" />
+        <path d="M132 118 L134 94 C138 88 150 88 154 94 L158 118 Z" fill="#232A3A" />
+        <path d="M151 99 L173 96" stroke="#2D3548" stroke-width="4.8" stroke-linecap="round" />
+        <!-- Upright handlebar steering post -->
+        <path d="M174 92 L180 122" stroke="#3B4356" stroke-width="4" stroke-linecap="round" />
+        <rect x="169" y="90" width="9" height="4.5" rx="2" fill="#FFC531" />
+
+        <!-- Steep nearly-vertical Bajaj RE front windshield + yellow frame -->
+        <path d="M184 56 L191 56 L203 106 L195 106 Z" fill="#EAB308" />
+        <path d="M177 58 L186 58 L197 104 L187 104 Z" fill="url(#gGlass)" />
+        <path d="M180 63 L184 63 L192 98 L188 98 Z" fill="rgba(255,255,255,.3)" />
+
+        <!-- Compact Rear + Mid + Front Bajaj RE Lower Body -->
+        <!-- Rear rounded engine bay -->
+        <path d="M26 149 L26 106 C26 96 33 90 43 90 L52 90 L52 118 L118 118 L118 149 Z" fill="url(#gBody)" />
+        <!-- Floorboard step-through dip (signature open auto doorway!) -->
+        <rect x="54" y="120" width="124" height="29" fill="url(#gBody)" />
+        <rect x="58" y="117" width="56" height="5" rx="2" fill="#171B24" />
+        <rect x="122" y="117" width="52" height="5" rx="2" fill="#171B24" />
+        <!-- Front curved yellow apron cowl -->
+        <path d="M174 149 L174 102 L202 102 C207 108 209 118 207 132 L203 149 Z" fill="url(#gBody)" />
+
+        <!-- Signature green lower body band (Bajaj RE green & yellow livery) -->
+        <path d="M26 131 L205 131 L203 149 L26 149 Z" fill="url(#gSkirt)" />
+        <path d="M26 131 L205 131" stroke="#34D399" stroke-width="1.5" stroke-opacity=".75" />
+
+        <!-- 3 Rear engine cooling vents -->
+        <g stroke="#064E3B" stroke-width="2" stroke-linecap="round">
+          <line x1="35" y1="136" x2="48" y2="136" />
+          <line x1="35" y1="140" x2="48" y2="140" />
+          <line x1="35" y1="144" x2="48" y2="144" />
+        </g>
+
+        <!-- Protruding single round central headlamp pod -->
+        <rect x="199" y="115" width="9" height="14" rx="4" fill="#1A1E28" />
+        <circle cx="209" cy="122" r="7.5" fill="#FFE680" opacity=".32" />
+        <circle cx="207.5" cy="122" r="5" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+
+        <!-- Exposed front fork + curved front mudguard over small front wheel -->
+        <path d="M196 132 L208 163" stroke="#374151" stroke-width="4" stroke-linecap="round" />
+        <path d="M187 152 C194 136 220 136 226 152 L220 154 C215 143 198 143 193 154 Z" fill="#F59E0B" />
+        <!-- Rear mudguard arch & chrome bumper -->
+        <path d="M44 156 C49 138 79 138 84 156 Z" fill="#0F131C" />
+        <rect x="19" y="143" width="12" height="5.5" rx="2.5" fill="#374151" />
+        <rect class="auto-tail" x="24" y="112" width="4.5" height="9" rx="2" fill="#EF4444" />
+      </g>
+
+      <!-- Small 10-inch Bajaj RE Rear & Front Scooter Wheels -->
+      <g transform="translate(64 161)">
+        <g class="wheel">
+          <circle r="17.5" fill="#0D0F14" />
+          <circle r="12" fill="#222733" stroke="#374151" stroke-width="1.4" />
+          <circle r="8.5" fill="#CBD5E1" />
+          <path d="M-8 0H8M0-8V8M-5.6-5.6L5.6 5.6M-5.6 5.6L5.6-5.6" stroke="#64748B" stroke-width="1.6" />
+          <circle r="3" fill="#334155" />
+        </g>
+      </g>
+      <g transform="translate(208 162)">
+        <g class="wheel">
+          <circle r="16" fill="#0D0F14" />
+          <circle r="11" fill="#222733" stroke="#374151" stroke-width="1.4" />
+          <circle r="7.8" fill="#CBD5E1" />
+          <path d="M-7.5 0H7.5M0-7.5V7.5M-5.2-5.2L5.2 5.2M-5.2 5.2L5.2-5.2" stroke="#64748B" stroke-width="1.5" />
+          <circle r="2.8" fill="#334155" />
+        </g>
+      </g>
+    </svg>
+  </template>
+
+  <!-- City Cab Sedan (White Taxi with glowing TAXI topper) -->
+  <template id="cabTpl">
+    <svg class="auto cab-svg" viewBox="0 0 310 150" aria-hidden="true">
+      <ellipse class="auto-shadow" cx="136" cy="136" rx="112" ry="6.5" />
+      <path class="auto-beam" d="M248 93 L308 74 L308 122 L248 102 Z" fill="url(#gLedBeam)" />
+      <g class="auto-body">
+        <!-- Glowing yellow TAXI roof sign -->
+        <rect x="122" y="25" width="32" height="11" rx="4" fill="#FFC531" stroke="#B45309" stroke-width="1.2" />
+        <rect x="125" y="27.5" width="26" height="6" rx="2" fill="#FEF08A" opacity=".7" />
+        <!-- Sedan upper cabin & roofline -->
+        <path d="M52 74 C64 46 84 36 116 36 L168 36 C192 36 210 48 224 74 Z" fill="#D5DCE8" />
+        <!-- Tinted side windows + B-pillar -->
+        <path d="M63 72 C73 50 88 42 116 42 L134 42 L134 72 Z" fill="#182235" />
+        <path d="M140 42 L166 42 C186 42 201 51 213 72 L140 72 Z" fill="url(#gGlass)" />
+        <!-- Sedan main lower body -->
+        <path d="M22 114 L22 86 C22 78 30 72 44 72 L222 72 C242 73 254 83 256 98 L256 114 Z" fill="url(#gCabBody)" />
+        <!-- Yellow commercial taxi side stripe -->
+        <rect x="26" y="92" width="224" height="5" rx="2.5" fill="#FFC531" />
+        <rect x="92" y="81" width="12" height="2.5" rx="1.2" fill="#94A3B8" />
+        <rect x="148" y="81" width="12" height="2.5" rx="1.2" fill="#94A3B8" />
+        <!-- Lower dark sill & wheel arches -->
+        <rect x="24" y="109" width="228" height="5" rx="2" fill="#1E2433" />
+        <path d="M48 116 C53 93 91 93 96 116 Z" fill="#0F131C" />
+        <path d="M188 116 C193 93 231 93 236 116 Z" fill="#0F131C" />
+        <!-- Projector LED Headlight & Red Taillight -->
+        <path d="M245 86 L254 89 L254 98 L243 96 Z" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.2" />
+        <rect class="auto-tail" x="21" y="82" width="6" height="12" rx="2.5" fill="#EF4444" />
+      </g>
+      <!-- Cab Alloy Wheels -->
+      <g transform="translate(72 117)">
+        <g class="wheel">
+          <circle r="19" fill="#0D0F14" />
+          <circle r="13" fill="#252B38" />
+          <circle r="10.5" fill="#CBD5E1" />
+          <path d="M-10 0H10M0-10V10M-7-7L7 7M-7 7L7-7" stroke="#475569" stroke-width="1.8" />
+          <circle r="3.2" fill="#1E293B" />
+        </g>
+      </g>
+      <g transform="translate(212 117)">
+        <g class="wheel">
+          <circle r="19" fill="#0D0F14" />
+          <circle r="13" fill="#252B38" />
+          <circle r="10.5" fill="#CBD5E1" />
+          <path d="M-10 0H10M0-10V10M-7-7L7 7M-7 7L7-7" stroke="#475569" stroke-width="1.8" />
+          <circle r="3.2" fill="#1E293B" />
+        </g>
+      </g>
+    </svg>
+  </template>
+
+  <!-- Bike Taxi (Commuter Motorcycle + Yellow Helmet Rider) -->
+  <template id="bikeTpl">
+    <svg class="auto bike-svg" viewBox="0 0 230 155" aria-hidden="true">
+      <ellipse class="auto-shadow" cx="98" cy="142" rx="74" ry="5.5" />
+      <path class="auto-beam" d="M168 82 L228 64 L228 108 L168 90 Z" fill="url(#gBeam)" />
+      <g class="auto-body">
+        <!-- Rear mudguard & exhaust muffler -->
+        <path d="M20 104 C26 88 46 84 62 92" fill="none" stroke="#1F2430" stroke-width="5" stroke-linecap="round" />
+        <path d="M36 118 L98 112" stroke="#94A3B8" stroke-width="6" stroke-linecap="round" />
+        <path d="M34 118 L76 114" stroke="#475569" stroke-width="3.5" stroke-linecap="round" />
+        <!-- Main frame, engine block & rear shock -->
+        <path d="M52 92 L96 90 L132 74 L112 114 L64 114 Z" fill="#171B26" />
+        <rect x="86" y="96" width="24" height="18" rx="4" fill="#334155" stroke="#475569" stroke-width="1.2" />
+        <line x1="56" y1="94" x2="48" y2="120" stroke="#F59E0B" stroke-width="3.2" stroke-dasharray="3 2" />
+        <!-- Seat & sculpted yellow fuel tank -->
+        <path d="M40 88 C52 84 78 85 94 89 L90 96 L42 95 Z" fill="#1E2432" />
+        <path d="M92 88 C98 73 118 70 132 77 L126 90 L92 90 Z" fill="url(#gBikeTank)" />
+        <!-- Front telescopic fork, mudguard & headlamp cowl -->
+        <line x1="132" y1="68" x2="154" y2="122" stroke="#94A3B8" stroke-width="4.2" stroke-linecap="round" />
+        <path d="M138 110 C145 98 165 98 171 110" fill="none" stroke="#FFC531" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M134 66 L150 66 L158 78 L138 82 Z" fill="url(#gBikeTank)" />
+        <circle cx="159" cy="75" r="4.8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6" />
+        <circle class="auto-tail" cx="25" cy="94" r="3.2" fill="#EF4444" />
+
+        <!-- Rider with bright Yellow Bike-Taxi Helmet -->
+        <!-- Rider leg & footpeg -->
+        <path d="M84 88 L98 104 L92 118" fill="none" stroke="#1E293B" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Rider jacket torso leaning slightly forward -->
+        <path d="M74 88 L82 56 C86 49 98 50 102 57 L96 88 Z" fill="#273043" />
+        <path d="M82 60 L98 62" stroke="#FFC531" stroke-width="3" stroke-linecap="round" />
+        <!-- Rider arm reaching handlebar -->
+        <path d="M98 60 L127 67" stroke="#2D364B" stroke-width="6" stroke-linecap="round" />
+        <!-- Yellow Bike-Taxi Helmet + dark visor -->
+        <circle cx="95" cy="41" r="11.5" fill="url(#gBikeTank)" />
+        <path d="M98 36 C104 37 107 41 106 45 L97 45 Z" fill="#0F172A" />
+      </g>
+      <!-- Motorcycle Spoked Alloy Wheels -->
+      <g transform="translate(46 121)">
+        <g class="wheel">
+          <circle r="19.5" fill="#0D0F14" />
+          <circle r="14.5" fill="#181C26" stroke="#CBD5E1" stroke-width="1.6" />
+          <path d="M-13 0H13M0-13V13M-9.2-9.2L9.2 9.2M-9.2 9.2L9.2-9.2" stroke="#94A3B8" stroke-width="1.4" />
+          <circle r="3.5" fill="#475569" />
+        </g>
+      </g>
+      <g transform="translate(154 121)">
+        <g class="wheel">
+          <circle r="19.5" fill="#0D0F14" />
+          <circle r="14.5" fill="#181C26" stroke="#CBD5E1" stroke-width="1.6" />
+          <path d="M-13 0H13M0-13V13M-9.2-9.2L9.2 9.2M-9.2 9.2L9.2-9.2" stroke="#94A3B8" stroke-width="1.4" />
+          <circle r="3.5" fill="#475569" />
+        </g>
+      </g>
+    </svg>
+  </template>
+
+  <!-- ================= LANGUAGE SCREEN ================= -->
+  <section id="langScreen" class="lang-screen">
+    <div class="lang-card">
+      <div class="brand brand-lg fade-up" style="--d:0">
+        <span class="brand-mark"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z" /></svg></span>
+        <span>Rapid<b>Pro</b></span>
+      </div>
+
+      <div class="lang-stage fade-up" style="--d:1">
+        <div class="auto-slot"></div>
+        <div class="lang-road"></div>
+      </div>
+
+      <h1 class="lang-title fade-up" style="--d:2">Choose your language<span>తెలుగు · हिन्दी · ಕನ್ನಡ · தமிழ்</span></h1>
+
+      <div class="lang-options">
+        <button class="lang-btn fade-up" style="--d:3" data-lang="en" type="button">
+          <span class="lang-badge">A</span>
+          <span class="lang-name">English<small>Continue in English · Voice guided</small></span>
+          <svg class="ic lang-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+        <button class="lang-btn fade-up" style="--d:4" data-lang="te" type="button">
+          <span class="lang-badge te">అ</span>
+          <span class="lang-name te">తెలుగు<small>తెలుగులో కొనసాగించండి · వాయిస్ సహాయం</small></span>
+          <svg class="ic lang-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+        <button class="lang-btn fade-up" style="--d:5" data-lang="hi" type="button">
+          <span class="lang-badge hi">अ</span>
+          <span class="lang-name hi">हिन्दी<small>हिन्दी में आगे बढ़ें · आवाज़ गाइड</small></span>
+          <svg class="ic lang-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+        <button class="lang-btn fade-up" style="--d:6" data-lang="kn" type="button">
+          <span class="lang-badge kn">ಅ</span>
+          <span class="lang-name kn">ಕನ್ನಡ<small>ಕನ್ನಡದಲ್ಲಿ ಮುಂದುವರಿಸಿ · ಧ್ವನಿ ಸಹಾಯ</small></span>
+          <svg class="ic lang-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+        <button class="lang-btn fade-up" style="--d:7" data-lang="ta" type="button">
+          <span class="lang-badge ta">அ</span>
+          <span class="lang-name ta">தமிழ்<small>தமிழில் தொடரவும் · குரல் வழிகாட்டி</small></span>
+          <svg class="ic lang-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOME ================= -->
+  <div id="home" class="home hidden">
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <a href="#" class="brand" id="brandLink">
+          <span class="brand-mark"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z" /></svg></span>
+          <span>Rapid<b>Pro</b></span>
+        </a>
+        <div class="topbar-controls">
+          <button id="voiceToggle" class="voice-toggle" type="button" aria-pressed="true" aria-label="Toggle voice guide">
+            <svg class="ic ic-vol-on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" /></svg>
+            <svg class="ic ic-vol-off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M22 9l-6 6M16 9l6 6" /></svg>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+          <div class="lang-seg" role="group" aria-label="Language">
+            <button type="button" class="lang-pill" data-set-lang="en">EN</button>
+            <button type="button" class="lang-pill te" data-set-lang="te">తె</button>
+            <button type="button" class="lang-pill hi" data-set-lang="hi">हि</button>
+            <button type="button" class="lang-pill kn" data-set-lang="kn">ಕ</button>
+            <button type="button" class="lang-pill ta" data-set-lang="ta">த</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap" id="main">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="pill-badge reveal" style="--d:0"><span class="dot"></span><span data-i18n="heroBadge"></span></div>
+        <h1 class="reveal" style="--d:1" data-i18n-html="heroTitle"></h1>
+        <p class="sub reveal" style="--d:2" data-i18n="heroSub"></p>
+
+        <div class="cta-row reveal" style="--d:3">
+          <a href="#step1" id="heroDownloadBtn" class="btn btn-primary btn-lg">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+            <span data-i18n="ctaDownload"></span>
+          </a>
+          <button type="button" class="btn btn-ghost btn-lg speak-hero-btn" data-speak="hero">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /></svg>
+            <span data-i18n="listenGuide"></span>
+          </button>
+        </div>
+
+        <div class="scene reveal" style="--d:4" aria-hidden="true">
+          <div class="stars"></div>
+          <div class="moon"></div>
+          <div class="horizon"></div>
+
+          <div class="layer layer-far">
+            <div class="track">
+              <svg viewBox="0 0 620 120" width="620" height="120" preserveAspectRatio="none">
+                <g fill="#18203F">
+                  <rect x="0" y="58" width="42" height="62" /><rect x="46" y="30" width="34" height="90" /><rect x="84" y="70" width="48" height="50" />
+                  <rect x="136" y="44" width="30" height="76" /><rect x="170" y="18" width="26" height="102" /><rect x="182" y="4" width="2" height="14" />
+                  <rect x="200" y="54" width="44" height="66" /><rect x="248" y="34" width="36" height="86" /><rect x="288" y="74" width="40" height="46" />
+                  <rect x="332" y="24" width="30" height="96" /><rect x="366" y="50" width="48" height="70" /><rect x="418" y="64" width="34" height="56" />
+                  <rect x="456" y="14" width="28" height="106" /><rect x="488" y="44" width="40" height="76" /><rect x="532" y="60" width="32" height="60" />
+                  <rect x="568" y="36" width="34" height="84" /><rect x="604" y="66" width="16" height="54" />
+                </g>
+                <g fill="#FFD76A" opacity=".42">
+                  <rect x="52" y="40" width="4" height="5" /><rect x="62" y="40" width="4" height="5" /><rect x="52" y="56" width="4" height="5" /><rect x="62" y="72" width="4" height="5" />
+                  <rect x="176" y="30" width="4" height="5" /><rect x="186" y="46" width="4" height="5" /><rect x="176" y="62" width="4" height="5" /><rect x="186" y="78" width="4" height="5" />
+                  <rect x="254" y="46" width="4" height="5" /><rect x="266" y="62" width="4" height="5" /><rect x="254" y="78" width="4" height="5" />
+                  <rect x="338" y="36" width="4" height="5" /><rect x="348" y="52" width="4" height="5" /><rect x="338" y="68" width="4" height="5" />
+                  <rect x="462" y="26" width="4" height="5" /><rect x="472" y="42" width="4" height="5" /><rect x="462" y="58" width="4" height="5" /><rect x="472" y="74" width="4" height="5" />
+                  <rect x="494" y="56" width="4" height="5" /><rect x="508" y="72" width="4" height="5" /><rect x="574" y="48" width="4" height="5" /><rect x="586" y="64" width="4" height="5" />
+                </g>
+              </svg>
+              <svg viewBox="0 0 620 120" width="620" height="120" preserveAspectRatio="none">
+                <g fill="#18203F">
+                  <rect x="0" y="58" width="42" height="62" /><rect x="46" y="30" width="34" height="90" /><rect x="84" y="70" width="48" height="50" />
+                  <rect x="136" y="44" width="30" height="76" /><rect x="170" y="18" width="26" height="102" /><rect x="182" y="4" width="2" height="14" />
+                  <rect x="200" y="54" width="44" height="66" /><rect x="248" y="34" width="36" height="86" /><rect x="288" y="74" width="40" height="46" />
+                  <rect x="332" y="24" width="30" height="96" /><rect x="366" y="50" width="48" height="70" /><rect x="418" y="64" width="34" height="56" />
+                  <rect x="456" y="14" width="28" height="106" /><rect x="488" y="44" width="40" height="76" /><rect x="532" y="60" width="32" height="60" />
+                  <rect x="568" y="36" width="34" height="84" /><rect x="604" y="66" width="16" height="54" />
+                </g>
+                <g fill="#FFD76A" opacity=".42">
+                  <rect x="52" y="40" width="4" height="5" /><rect x="62" y="40" width="4" height="5" /><rect x="52" y="56" width="4" height="5" /><rect x="62" y="72" width="4" height="5" />
+                  <rect x="176" y="30" width="4" height="5" /><rect x="186" y="46" width="4" height="5" /><rect x="176" y="62" width="4" height="5" /><rect x="186" y="78" width="4" height="5" />
+                  <rect x="254" y="46" width="4" height="5" /><rect x="266" y="62" width="4" height="5" /><rect x="254" y="78" width="4" height="5" />
+                  <rect x="338" y="36" width="4" height="5" /><rect x="348" y="52" width="4" height="5" /><rect x="338" y="68" width="4" height="5" />
+                  <rect x="462" y="26" width="4" height="5" /><rect x="472" y="42" width="4" height="5" /><rect x="462" y="58" width="4" height="5" /><rect x="472" y="74" width="4" height="5" />
+                  <rect x="494" y="56" width="4" height="5" /><rect x="508" y="72" width="4" height="5" /><rect x="574" y="48" width="4" height="5" /><rect x="586" y="64" width="4" height="5" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="layer layer-near">
+            <div class="track">
+              <svg viewBox="0 0 620 160" width="620" height="160" preserveAspectRatio="none">
+                <path d="M82 46 L60 160 L116 160 L94 46 Z" fill="url(#gCone)" />
+                <path d="M392 46 L370 160 L426 160 L404 46 Z" fill="url(#gCone)" />
+                <g fill="#0D1222">
+                  <rect x="58" y="52" width="4" height="108" /><rect x="80" y="39" width="16" height="6" rx="3" />
+                  <rect x="368" y="52" width="4" height="108" /><rect x="390" y="39" width="16" height="6" rx="3" />
+                  <rect x="198" y="116" width="5" height="44" /><circle cx="200" cy="102" r="22" /><circle cx="186" cy="114" r="15" /><circle cx="214" cy="114" r="15" />
+                  <rect x="518" y="112" width="5" height="48" /><circle cx="520" cy="98" r="24" /><circle cx="504" cy="112" r="16" /><circle cx="536" cy="112" r="16" />
+                  <rect x="0" y="152" width="620" height="8" />
+                </g>
+                <path d="M60 54 Q60 42 74 42 L84 42" fill="none" stroke="#0D1222" stroke-width="4" />
+                <path d="M370 54 Q370 42 384 42 L394 42" fill="none" stroke="#0D1222" stroke-width="4" />
+                <rect x="82" y="44" width="12" height="2" fill="#FFE3A0" /><rect x="392" y="44" width="12" height="2" fill="#FFE3A0" />
+                <circle cx="88" cy="50" r="30" fill="url(#gLamp)" /><circle cx="398" cy="50" r="30" fill="url(#gLamp)" />
+              </svg>
+              <svg viewBox="0 0 620 160" width="620" height="160" preserveAspectRatio="none">
+                <path d="M82 46 L60 160 L116 160 L94 46 Z" fill="url(#gCone)" />
+                <path d="M392 46 L370 160 L426 160 L404 46 Z" fill="url(#gCone)" />
+                <g fill="#0D1222">
+                  <rect x="58" y="52" width="4" height="108" /><rect x="80" y="39" width="16" height="6" rx="3" />
+                  <rect x="368" y="52" width="4" height="108" /><rect x="390" y="39" width="16" height="6" rx="3" />
+                  <rect x="198" y="116" width="5" height="44" /><circle cx="200" cy="102" r="22" /><circle cx="186" cy="114" r="15" /><circle cx="214" cy="114" r="15" />
+                  <rect x="518" y="112" width="5" height="48" /><circle cx="520" cy="98" r="24" /><circle cx="504" cy="112" r="16" /><circle cx="536" cy="112" r="16" />
+                  <rect x="0" y="152" width="620" height="8" />
+                </g>
+                <path d="M60 54 Q60 42 74 42 L84 42" fill="none" stroke="#0D1222" stroke-width="4" />
+                <path d="M370 54 Q370 42 384 42 L394 42" fill="none" stroke="#0D1222" stroke-width="4" />
+                <rect x="82" y="44" width="12" height="2" fill="#FFE3A0" /><rect x="392" y="44" width="12" height="2" fill="#FFE3A0" />
+                <circle cx="88" cy="50" r="30" fill="url(#gLamp)" /><circle cx="398" cy="50" r="30" fill="url(#gLamp)" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="road"><div class="road-lines"></div></div>
+
+          <!-- Upper lane: City Sedan Cab -->
+          <div class="cab-wrap">
+            <div class="cab-slot"></div>
+          </div>
+
+          <!-- Foreground lane: Authentic Indian Auto-Rickshaw -->
+          <div class="auto-wrap">
+            <span class="wind w1"></span><span class="wind w2"></span><span class="wind w3"></span>
+            <div class="auto-slot"></div>
+          </div>
+
+          <!-- Foreground ahead: Yellow-Helmet Bike Taxi -->
+          <div class="bike-wrap">
+            <span class="wind w1"></span><span class="wind w2"></span>
+            <div class="bike-slot"></div>
+          </div>
+        </div>
+
+        <div class="works reveal" style="--d:5">
+          <span class="works-lbl" data-i18n="worksWith"></span>
+          <div class="chips">
+            <span class="chip chip-rapido">Rapido</span>
+            <span class="chip chip-ola">Ola</span>
+            <span class="chip chip-uber">Uber</span>
+            <span class="chip chip-namma">Namma Yatri</span>
+          </div>
+        </div>
+
+        <div class="stats reveal" style="--d:6">
+          <div class="stat"><b>5</b><span data-i18n="statApps"></span></div>
+          <div class="stat"><b>₹<span class="live-price">200</span></b><span data-i18n="statPrice"></span></div>
+          <div class="stat"><b>24/7</b><span data-i18n="statAllDay"></span></div>
+        </div>
+      </section>
+
+      <!-- STEPS -->
+      <section id="steps" class="section">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="stepsEyebrow"></span>
+          <h2 class="section-title" data-i18n="stepsTitle"></h2>
+        </div>
+
+        <div class="steps">
+          <!-- Step 1 -->
+          <article class="step reveal" id="step1">
+            <div class="step-head">
+              <div class="step-num"><span class="n">1</span><svg class="ic check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
+              <div class="step-titles">
+                <span class="step-kicker"><span data-i18n="stepLabel"></span> 1</span>
+                <h3 data-i18n="s1Title"></h3>
+              </div>
+              <button type="button" class="step-speak" data-speak="step1" aria-label="Listen to Step 1">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /></svg>
+              </button>
+              <span class="status-chip" data-i18n="done"></span>
+            </div>
+            <p class="step-hint" data-i18n="s1Hint"></p>
+            <div class="app-grid" id="appGrid"></div>
+            <p class="install-note">
+              <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.5" /></svg>
+              <span data-i18n="installNote"></span>
+            </p>
+          </article>
+
+          <!-- Step 2 -->
+          <article class="step reveal" id="step2">
+            <div class="step-head">
+              <div class="step-num"><span class="n">2</span><svg class="ic check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
+              <div class="step-titles">
+                <span class="step-kicker"><span data-i18n="stepLabel"></span> 2</span>
+                <h3 data-i18n="s2Title"></h3>
+              </div>
+              <button type="button" class="step-speak" data-speak="step2" aria-label="Listen to Step 2">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /></svg>
+              </button>
+              <span class="status-chip" data-i18n="done"></span>
+            </div>
+            <p class="step-hint" data-i18n="s2Hint"></p>
+
+            <button class="qr-inline" id="qrInline" type="button">
+              <span class="qr-thumb"><img src="payment-qr.jpg" alt="UPI payment QR code" /></span>
+              <span class="qr-inline-body">
+                <span class="qr-inline-title" data-i18n="qrInlineTitle"></span>
+                <span class="qr-inline-amt">₹<span class="live-price">200</span></span>
+                <span class="qr-inline-txt" data-i18n="qrInlineTxt"></span>
+              </span>
+              <svg class="ic chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+
+            <div class="btn-stack">
+              <button id="openQrBtn" class="btn btn-primary btn-lg btn-block" type="button">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" /></svg>
+                <span data-i18n="openQr"></span>
+              </button>
+              <a id="stepWaBtn" class="btn btn-wa btn-lg btn-block js-wa-pay" href="#" target="_blank" rel="noopener">
+                <svg class="ic-fill" viewBox="0 0 32 32"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.6L3 29l7-2.2c1.8 1 3.9 1.5 6 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm5.8 15.3c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.9 1.1 3.5.9 4.1.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z" /></svg>
+                <span data-i18n="sendSs"></span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Step 3 -->
+          <article class="step reveal" id="step3">
+            <div class="step-head">
+              <div class="step-num"><span class="n">3</span><svg class="ic check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
+              <div class="step-titles">
+                <span class="step-kicker"><span data-i18n="stepLabel"></span> 3</span>
+                <h3 data-i18n="s3Title"></h3>
+              </div>
+              <button type="button" class="step-speak" data-speak="step3" aria-label="Listen to Step 3">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /></svg>
+              </button>
+              <span class="status-chip" data-i18n="done"></span>
+            </div>
+            <p class="step-hint" data-i18n="s3Hint"></p>
+            <button id="howBtn" class="btn btn-ghost btn-lg btn-block" type="button">
+              <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M10 8.5v7l6-3.5z" /></svg>
+              <span data-i18n="seeHow"></span>
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- FEATURES -->
+      <section class="section">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="featEyebrow"></span>
+          <h2 class="section-title" data-i18n="featTitle"></h2>
+        </div>
+        <div class="features">
+          <div class="feat reveal" style="--d:0">
+            <span class="feat-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg></span>
+            <h4 data-i18n="f1t"></h4><p data-i18n="f1d"></p>
+          </div>
+          <div class="feat reveal" style="--d:1">
+            <span class="feat-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M7 5h10M7 9.5h10M10 5c3.5 0 5.5 1.8 5.5 4.5S13.5 14 10 14H7l7.5 6" /></svg></span>
+            <h4 data-i18n="f2t"></h4><p data-i18n="f2d"></p>
+          </div>
+          <div class="feat reveal" style="--d:2">
+            <span class="feat-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span>
+            <h4 data-i18n="f3t"></h4><p data-i18n="f3d"></p>
+          </div>
+          <div class="feat reveal" style="--d:3">
+            <span class="feat-ic"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
+            <h4 data-i18n="f4t"></h4><p data-i18n="f4d"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-i18n="faqEyebrow"></span>
+          <h2 class="section-title" data-i18n="faqTitle"></h2>
+        </div>
+        <div class="faq" id="faq">
+          <div class="faq-item reveal">
+            <button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q1"></span><svg class="ic plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></button>
+            <div class="faq-a"><div><p data-i18n="a1"></p></div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q2"></span><svg class="ic plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></button>
+            <div class="faq-a"><div><p data-i18n="a2"></p></div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q3"></span><svg class="ic plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></button>
+            <div class="faq-a"><div><p data-i18n="a3"></p></div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q4"></span><svg class="ic plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></button>
+            <div class="faq-a"><div><p data-i18n="a4"></p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HELP -->
+      <section class="section">
+        <div class="help-card reveal">
+          <h3 data-i18n="helpTitle"></h3>
+          <p data-i18n="helpSub"></p>
+          <div class="help-actions">
+            <a href="tel:+918096715532" class="btn btn-ghost">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></svg>
+              <span data-i18n="call"></span>
+            </a>
+            <a class="btn btn-wa js-wa-help" href="#" target="_blank" rel="noopener">
+              <svg class="ic-fill" viewBox="0 0 32 32"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.6L3 29l7-2.2c1.8 1 3.9 1.5 6 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm5.8 15.3c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.9 1.1 3.5.9 4.1.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z" /></svg>
+              <span data-i18n="chat"></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z" /></svg></span>
+          <span>Rapid<b>Pro</b></span>
+        </div>
+        <p>© <span id="year"></span> RapidPro · <span data-i18n="rights"></span></p>
+      </footer>
+    </main>
+
+    <a class="wa-fab js-wa-help" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+      <svg viewBox="0 0 32 32" width="28" height="28"><path fill="#fff" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.6L3 29l7-2.2c1.8 1 3.9 1.5 6 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm5.8 15.3c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.9 1.1 3.5.9 4.1.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z" /></svg>
+    </a>
+  </div>
+
+  <!-- ================= PAYMENT SHEET ================= -->
+  <div class="sheet-backdrop" id="paySheet" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+      <div class="sheet-grip"></div>
+      <div class="sheet-head">
+        <div>
+          <h3 class="sheet-title" id="payTitle" data-i18n="payTitle"></h3>
+          <p class="sheet-sub" data-i18n="paySub"></p>
+        </div>
+        <div class="sheet-head-actions">
+          <button class="icon-btn step-speak" data-speak="sheet" type="button" aria-label="Listen to payment instructions">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /></svg>
+          </button>
+          <button class="icon-btn" data-close type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        </div>
+      </div>
+
+      <div class="dl-banner hidden" id="dlBanner">
+        <span class="dl-banner-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+        <div><b data-i18n="dlStarted"></b><span data-i18n="dlStartedSub"></span></div>
+      </div>
+
+      <div class="amount-card">
+        <div>
+          <span class="lbl" data-i18n="amountLbl"></span>
+          <span class="note" data-i18n="amountNote"></span>
+        </div>
+        <div class="val">₹<span class="live-price">200</span></div>
+      </div>
+
+      <div class="pay-block">
+        <div class="pay-block-head"><span class="n">1</span><span data-i18n="payStep1"></span></div>
+        <div class="qr-frame">
+          <img src="payment-qr.jpg" alt="UPI payment QR code" />
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <span class="scan-wrap"><span class="scan"></span></span>
+        </div>
+        <div class="upi-row"><span>PhonePe</span><span>Google Pay</span><span>Paytm</span><span>Navi</span></div>
+        <a href="payment-qr.jpg" download="RapidPro-UPI-QR.jpg" class="btn btn-ghost btn-block save-qr">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+          <span data-i18n="saveQr"></span>
+        </a>
+      </div>
+
+      <div class="pay-block">
+        <div class="pay-block-head"><span class="n">2</span><span data-i18n="payStep2"></span></div>
+        <p class="pay-hint" data-i18n="payStep2Hint"></p>
+        <a id="sheetWaBtn" class="btn btn-wa btn-lg btn-block js-wa-pay" href="#" target="_blank" rel="noopener">
+          <svg class="ic-fill" viewBox="0 0 32 32"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.6L3 29l7-2.2c1.8 1 3.9 1.5 6 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm5.8 15.3c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.9 1.1 3.5.9 4.1.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z" /></svg>
+          <span data-i18n="sendSs"></span>
+        </a>
+        <p class="pay-note">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>
+          <span data-i18n="payNote"></span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TUTORIAL SHEET ================= -->
+  <div class="sheet-backdrop" id="tutSheet" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+      <div class="sheet-grip"></div>
+      <div class="sheet-head">
+        <div>
+          <h3 class="sheet-title" id="tutTitle" data-i18n="tutTitle"></h3>
+          <p class="sheet-sub" data-i18n="tutSub"></p>
+        </div>
+        <button class="icon-btn" data-close type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      </div>
+
+      <ol class="tut-list">
+        <li class="tut-item">
+          <div class="phone-mock">
+            <div class="mock-icons">
+              <img src="icon-rapidpro.webp" alt="" /><img src="icon-lapak.svg" alt="" /><img src="icon-universal.png" alt="" />
+              <img src="icon-xacceptor.svg" alt="" /><img src="icon-driverhero.png" alt="" />
+            </div>
+            <span class="mock-tap" style="left:22px;top:18px"></span>
+          </div>
+          <div class="tut-text"><span class="tut-n">1</span><p data-i18n="tut1"></p></div>
+        </li>
+        <li class="tut-item">
+          <div class="phone-mock">
+            <span class="mock-label">Access Code</span>
+            <span class="mock-input">1234567890</span>
+            <span class="mock-paste">Paste</span>
+            <span class="mock-tap" style="right:18px;bottom:16px"></span>
+          </div>
+          <div class="tut-text"><span class="tut-n">2</span><p data-i18n="tut2"></p></div>
+        </li>
+        <li class="tut-item">
+          <div class="phone-mock">
+            <span class="mock-activate">ACTIVATE</span>
+            <span class="mock-tap" style="right:26px;bottom:22px"></span>
+          </div>
+          <div class="tut-text"><span class="tut-n">3</span><p data-i18n="tut3"></p></div>
+        </li>
+      </ol>
+
+      <button class="btn btn-primary btn-lg btn-block" data-close type="button"><span data-i18n="gotIt"></span></button>
+    </div>
+  </div>
+
+  <div class="voice-caption" id="voiceCaption" aria-live="polite">
+    <span class="eq is-on" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span id="voiceCaptionText"></span>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg></span>
+    <span id="toastText"></span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

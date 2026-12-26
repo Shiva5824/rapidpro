@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 14 80 80" width="256" height="256">
+  <defs>
+    <linearGradient id="lapakBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2349ad" />
+      <stop offset="100%" stop-color="#142c6e" />
+    </linearGradient>
+  </defs>
+  <rect x="14" y="14" width="80" height="80" rx="18" fill="url(#lapakBg)" />
+  <path fill="#FFFFFF" fill-opacity="0.32" d="M40,26 L40,34 C33.4,34 28,39.4 28,46 L28,62 C28,68.6 33.4,74 40,74 L40,82 C29,82 20,73 20,62 L20,46 C20,35 29,26 40,26 Z" />
+  <path fill="#FFFFFF" fill-opacity="0.32" d="M68,26 C79,26 88,35 88,46 L88,62 C88,73 79,82 68,82 L68,74 C74.6,74 80,68.6 80,62 L80,46 C80,39.4 74.6,34 68,34 Z" />
+  <path fill="#FFFFFF" d="M60,22 L40,58 L52,58 L48,86 L68,50 L56,50 Z" />
+</svg>
