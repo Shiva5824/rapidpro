@@ -10,7 +10,7 @@
     WHATSAPP: "918096715532",
     APPS: [
       { id: "rapidpro", name: "RapidPro", file: "RapidPro.apk", icon: "icon-rapidpro.webp", size: "9.4 MB" },
-      { id: "lapak", name: "Lapak", file: "Lapak_v5.34.apk", icon: "icon-lapak.svg", size: "14.5 MB" },
+      { id: "lapak", name: "Lapak", file: "Lapak_5.34.apk", icon: "icon-lapak.svg", size: "14.5 MB" },
       { id: "universal", name: "AutoRideAccept", file: "AutoRideAccept_Universal.apk", icon: "icon-universal.png", size: "45.9 MB" },
       { id: "xacceptor", name: "Xacceptor", file: "Xacceptor_v10.9.apk", icon: "icon-xacceptor.svg", size: "0.6 MB" },
       { id: "driverhero", name: "Driver Hero Pro", file: "DriverHeroPro_v5.18.apk", icon: "icon-driverhero.png", size: "13.7 MB" },
