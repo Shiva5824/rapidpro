@@ -14,6 +14,7 @@
       { id: "universal", name: "AutoRideAccept", file: "AutoRideAccept_Universal.apk", icon: "icon-universal.png", size: "45.9 MB" },
       { id: "xacceptor", name: "Xacceptor", file: "Xacceptor_v10.9.apk", icon: "icon-xacceptor.svg", size: "0.6 MB" },
       { id: "driverhero", name: "Driver Hero Pro", file: "DriverHeroPro_v5.18.apk", icon: "icon-driverhero.png", size: "13.7 MB" },
+      { id: "drivermate", name: "DriverMate", file: "DriverMate_v1.0.20.apk", icon: "icon-drivermate.svg", size: "17.3 MB" },
     ],
   };
 

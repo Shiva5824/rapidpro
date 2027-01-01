@@ -453,6 +453,7 @@ body.is-indic .works-lbl { letter-spacing: .02em; text-transform: none; font-siz
 .chip-ola { --c: #B8F000; }
 .chip-uber { --c: #FFFFFF; }
 .chip-namma { --c: #FF7A00; }
+.chip-porter { --c: #3B82F6; }
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
 .stat {
@@ -519,8 +520,8 @@ body.is-indic .step-hint { line-height: 1.75; }
 @media (min-width: 560px) {
   .app-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .app-grid > .app-tile { grid-column: span 2; }
-  .app-grid > .app-tile:nth-child(4) { grid-column: 2 / span 2; }
-  .app-grid > .app-tile:nth-child(5) { grid-column: 4 / span 2; }
+  .app-grid > .app-tile:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
+  .app-grid > .app-tile:nth-child(5):last-child { grid-column: 4 / span 2; }
 }
 
 .app-tile {
